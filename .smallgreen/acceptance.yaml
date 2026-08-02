@@ -9,10 +9,10 @@ smoke:
         params: { method: GET, path: / }
     expect: { status: 200 }
     idempotency: true
-  - name: API 文件頁
+  - name: API 文件頁（路由在 /doc 前綴下——C run 1 實測 /api 為 404，handleRead.ts 只認 /doc）
     steps:
       - action: http_request
-        params: { method: GET, path: /api }
+        params: { method: GET, path: /doc/api }
     expect: { status: 200 }
     idempotency: true
 user_acceptance:

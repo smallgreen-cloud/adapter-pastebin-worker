@@ -47,7 +47,7 @@ pnpm run deploy        # 注意：pnpm 10+ 會把裸 `pnpm deploy` 攔成內建�
 
 照 `.smallgreen/acceptance.yaml`：
 
-1. `GET /` → 200；`GET /api` → 200
+1. `GET /` → 200；`GET /doc/api` → 200（API 文件頁在 /doc 前綴下，/api 是 404——C run 1 實測）
 2. `curl -F "c=hello" <URL>/` → JSON 含 url＋manageUrl（欄位名以 doc/api.md 為準）
 3. GET url 回原文；以 manageUrl DELETE 後 GET → 404
 4. 上傳 >20M → 413（降級上限如實生效）
