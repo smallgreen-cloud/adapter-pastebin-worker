@@ -1,0 +1,75 @@
+diff --git a/wrangler.toml b/wrangler.toml
+index 4d61d18..64bed59 100644
+--- a/wrangler.toml
++++ b/wrangler.toml
+@@ -1,7 +1,7 @@
+ name = "pb"
+ compatibility_date = "2025-04-24"
+ 
+-workers_dev = false
++workers_dev = true
+ main = "worker/index.ts"
+ 
+ [[rules]]
+@@ -14,10 +14,6 @@ directory = "dist/frontend"
+ run_worker_first = true
+ binding = "ASSETS"
+ 
+-[triggers]
+-# clean r2 garbage every day
+-crons = ["0 0 * * *"]
+-
+ [observability]
+ # enable to collect logs
+ enabled = true
+@@ -26,22 +22,13 @@ enabled = true
+ # lines below are what you should modify
+ #----------------------------------------
+ 
+-[[routes]]
+-# Refer to https://developers.cloudflare.com/workers/wrangler/configuration/#routes
+-pattern = "shz.al"
+-custom_domain = true
+-
+ [[kv_namespaces]]
+ binding = "PB"  # do not touch this
+-id = "435f8959b9de485ea48751ba557d90f5"  # id of your KV namespace
+-
+-[[r2_buckets]]
+-binding = "R2"  # do not touch this
+-bucket_name = "pb-shz-al"  # bucket name of your R2 bucket
++id = "REPLACE_WITH_KV_NAMESPACE_ID"  # id of your KV namespace
+ 
+ [vars]
+ # must be consistent with your routes
+-DEPLOY_URL = "https://shz.al"
++DEPLOY_URL = "REPLACE_WITH_DEPLOY_URL"
+ 
+ # url to repo, displayed in the index page
+ REPO = "https://github.com/SharzyL/pastebin-worker"
+@@ -50,10 +37,10 @@ REPO = "https://github.com/SharzyL/pastebin-worker"
+ INDEX_PAGE_TITLE = "Pastebin Worker"
+ 
+ # the name displayed in TOS
+-TOS_MAINTAINER = "Sharzy"
++TOS_MAINTAINER = "REPLACE_WITH_MAINTAINER_NAME"
+ 
+ # the email displayed in TOS
+-TOS_MAIL = "pb@shz.al"
++TOS_MAIL = "REPLACE_WITH_CONTACT_EMAIL"
+ 
+ # Cache-Control max-age for static pages
+ CACHE_STATIC_PAGE_AGE = 7200
+@@ -72,10 +59,10 @@ MAX_EXPIRATION = "90d"
+ BASIC_AUTH = {}
+ 
+ # Files larger than this threshold will be stored in R2
+-R2_THRESHOLD = "20K"
++R2_THRESHOLD = "20M"
+ 
+ # File larger than this will be denied
+-R2_MAX_ALLOWED = "256M"
++R2_MAX_ALLOWED = "20M"
+ 
+ # The following mimetypes will be converted to text/plain
+ DISALLOWED_MIME_FOR_PASTE = ["text/html", "audio/x-mpegurl"]

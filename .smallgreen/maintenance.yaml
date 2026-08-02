@@ -1,0 +1,33 @@
+schema_version: "0.1.0"
+update:
+  strategy: upstream-pr
+  upstream_check: gh api repos/SharzyL/pastebin-worker/commits/master --jq .sha（與 UPSTREAM.md 鎖定值比對）
+  preview_before_promote: true
+backup:
+  targets: [kv]
+  method: paste 內容存 KV（binding PB）且自帶過期時間（預設 7d／上限 90d）——短生命資料，常態不備份；需要時 wrangler kv key list --binding PB 逐鍵導出
+restore:
+  method: 無傳統還原——程式碼 git revert 後重新部署即回復服務；過期 paste 不可回復（設計如此）
+  d1_time_travel_note: 不適用（本專案不用 D1）
+uninstall:
+  steps:
+    - npx wrangler delete --name pb --force（移除 Worker，vars 隨之移除）
+    - npx wrangler kv namespace delete --namespace-id <PB 的 id>（移除 paste 資料）
+    - 刪除自己帳號下的 repo 副本
+  data_export_first: false
+quota_watchdog:
+  watch:
+    - resource: kv_reads
+      free_limit: 100,000 reads/day（每次 paste 讀取一次）
+      check_method: dashboard → Storage & Databases → KV → metrics
+      alert_threshold: "80%"
+    - resource: kv_writes
+      free_limit: 1,000 writes/day（每次建立/更新 paste 寫一次——KV-only 降級下這是最先撞到的限額，日建 800 筆即告警）
+      check_method: 同上
+      alert_threshold: "80%"
+    - resource: kv_storage
+      free_limit: 1 GB（20M 大檔約 50 個即滿；paste 過期自動回收）
+      check_method: 同上
+    - resource: workers_requests
+      free_limit: 100,000 requests/day
+      check_method: dashboard → Workers → pb → metrics

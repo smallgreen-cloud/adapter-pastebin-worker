@@ -1,0 +1,29 @@
+# Pastebin Worker 適配契約（Path C）。上游程式碼不在本 repo——組裝流程見 AGENTS.md。
+schema_version: "0.2.0"
+profile: small-app
+summary:
+  purpose: 自架 pastebin／短網址／檔案分享（curl 友善 API＋網頁前端），資料存自己帳號的 KV
+  audience: 個人與小型團隊
+  users_estimate: 1-10
+upstream:
+  repo: SharzyL/pastebin-worker
+  commit: 0835cac4ab8f974035d31845f5c2b93b0c85b5c6
+  license: MIT
+login_method: none
+data:
+  types: [pastes, short_urls]
+  stored_in: [kv]
+  notes: 本 adapter 為 KV-only 降級（上游雙層儲存 KV+R2；未啟用 R2 的帳號適配）——R2_THRESHOLD 拉至 R2_MAX_ALLOWED（20M），所有 paste 走 KV（KV 單值上限 25MB 內）。副作用：大檔分段上傳（MPU）API 不可用；每日 R2 清理 cron 已移除。paste 預設 7 天過期（MAX 90 天）。管理權採 manageUrl（建立回應內含，E41：以上游 doc/api.md 為準，README Auth 章節欄位名過時）
+secrets:
+  - name: BASIC_AUTH
+    purpose: 選配——上傳頁基本認證 {username:password}（wrangler vars 內設定，空物件＝關閉；非 wrangler secret）
+    required: false
+    how_to_obtain: 編輯 wrangler.toml [vars] BASIC_AUTH
+    free_tier: true
+  - name: R2
+    purpose: 選配——上游 R2 大檔儲存 binding（本 adapter patch 已自 wrangler 移除；列此供 CON-3 靜態掃描對帳，程式碼 R2 分支由 R2_THRESHOLD=R2_MAX_ALLOWED 短路不可達，MPU 端點除外）
+    required: false
+    how_to_obtain: 帳號啟用 R2 後還原 patch 的 r2_buckets 段即回復雙層儲存
+    free_tier: false
+external_services: []
+alt_deployment: []

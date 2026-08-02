@@ -1,0 +1,28 @@
+schema_version: "0.1.0"
+health:
+  path: /
+  expect_status: 200
+smoke:
+  - name: 首頁載入
+    steps:
+      - action: http_request
+        params: { method: GET, path: / }
+    expect: { status: 200 }
+    idempotency: true
+  - name: API 文件頁
+    steps:
+      - action: http_request
+        params: { method: GET, path: /api }
+    expect: { status: 200 }
+    idempotency: true
+user_acceptance:
+  - task: curl -F "c=hello smallgreen" <部署URL>/ 建立一筆 paste
+    success_looks_like: 回傳 JSON 含 url 與 manageUrl 欄位（欄位名以上游 doc/api.md 為準——README Auth 章節的 admin 欄位名已過時，E41 實測）
+  - task: GET 回傳的 url
+    success_looks_like: 內容等於送出的 "hello smallgreen"
+  - task: 用 manageUrl DELETE 該 paste 後再 GET 原 url
+    success_looks_like: 404＝刪除生效（管理權模型驗證）
+  - task: 上傳略超 20M 的檔案
+    success_looks_like: 413 payload too large＝KV-only 降級的上限如實生效（非沉默失敗）
+uninstall_check:
+  resource_zero_diff: true
