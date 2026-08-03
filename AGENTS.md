@@ -50,6 +50,8 @@ pnpm run deploy        # 注意：pnpm 10+ 會把裸 `pnpm deploy` 攔成內建�
 1. `GET /` → 200；`GET /doc/api` → 200（API 文件頁在 /doc 前綴下，/api 是 404——C run 1 實測）
 2. `curl -F "c=hello" <URL>/` → JSON 含 url＋manageUrl（欄位名以 doc/api.md 為準）
 3. GET url 回原文；以 manageUrl DELETE 後 GET → 404
+   - 顯示頁 role 前綴路由（C run 截圖批次補記，上游 handleRead.ts）：`/d/<name>` 語法高亮頁、`/a/<name>` markdown 渲染、`/m/<name>` metadata、`/<name>` 原始文字——展示用截圖走 `/d/`
+   - 部署完成後約 40 秒內 POST / 可能回 1042（同期 GET / 已 200）＝部署傳播期暫態，POST 驗收要加一次 retry
 4. 上傳 >20M → 413（降級上限如實生效）
 
 全過才算完成（Build 成功不算）。
