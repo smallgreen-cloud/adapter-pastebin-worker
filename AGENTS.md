@@ -5,7 +5,14 @@
 ## 前置
 
 - node 20+、pnpm；`CLOUDFLARE_API_TOKEN`＋`CLOUDFLARE_ACCOUNT_ID` 環境變數（Workers＋KV Edit 權限）
-- 帳號需已註冊 workers.dev 子網域
+- 帳號需已註冊 workers.dev 子網域。**部署 URL 依賴此值，必須實際查詢後填入，不可沿用範例佔位符**：
+
+```bash
+SUBDOMAIN=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+  "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" \
+  | python3 -c "import sys,json; print(json.load(sys.stdin)['result']['subdomain'])")
+echo "$SUBDOMAIN"   # 空值或報錯＝子網域未註冊，須先註冊（見疑難排解）
+```
 - 本 adapter 為 KV-only 降級（單檔上限 20M、MPU 分段上傳不可用）；帳號有 R2 者可還原 patch 的 r2_buckets 段回復雙層儲存
 
 ## 步驟
@@ -30,10 +37,12 @@ npx wrangler kv namespace create PB
 # 取輸出的 id，連同部署 URL 與 TOS 欄位一起填入：
 sed -i '' \
   -e 's/REPLACE_WITH_KV_NAMESPACE_ID/<id>/' \
-  -e 's|REPLACE_WITH_DEPLOY_URL|https://pb.<你的子網域>.workers.dev|' \
+  -e "s|REPLACE_WITH_DEPLOY_URL|https://pb.$SUBDOMAIN.workers.dev|" \
   -e 's/REPLACE_WITH_MAINTAINER_NAME/<維護者名>/' \
   -e 's/REPLACE_WITH_CONTACT_EMAIL/<聯絡信箱>/' wrangler.toml   # macOS；Linux 去掉 ''
 python3 -c "import tomllib; tomllib.load(open('wrangler.toml','rb'))"   # 生成後必驗 TOML
+# 佔位符殘留檢查——REPLACE_WITH_* 或角括號佔位符留在檔內即為未完成，必須為零命中：
+! grep -nE 'REPLACE_WITH_|<[^>]*子網域[^>]*>|<你的' wrangler.toml || { echo "佔位符未替換，停止"; exit 1; }
 ```
 
 ### 4. 建置＋部署（確認 2）
